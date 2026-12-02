@@ -144,6 +144,12 @@ a.pill-btn { color: var(--ink); text-decoration: none; }
 .tip { margin-top: 20px; padding: 16px 18px; border-radius: 12px; background: var(--spice-soft); border: 1px solid var(--line); }
 .tip h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 6px; }
 .tip p { margin: 0; max-width: 62ch; }
+.tip ul { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; max-width: 62ch; }
+.step-h { font-family: var(--f-display); font-weight: 700; font-size: 1.05rem; color: var(--accent); padding: 10px 2px 0; }
+.step-h:first-child { padding-top: 0; }
+.step-note { display: block; margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: var(--spice-soft); font-size: .92rem; }
+.cook-note { font-size: 1.05rem; padding: 12px 14px; border-radius: 10px; background: var(--spice-soft); max-width: 62ch; }
+.intro { margin: -4px 0 16px; color: var(--muted); max-width: 60ch; }
 .opt { font-size: .74rem; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0 6px; margin-left: 4px; white-space: nowrap; }
 
 .steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; counter-reset: s; }
@@ -254,7 +260,27 @@ const RECIPES = [
       "## Soup", "Chopped onion, celery and garlic (to taste)", "A little cooking oil", "2–3 cups water initially, plus more as needed", "1 chicken bouillon cube", "Black pepper", "Up to 4 additional eggs", "Fresh cilantro", "Fine misua noodles or fine rice noodles", "Fish sauce if needed", "Steamed rice to serve"],
     method: ["Mince the onion, celery and carrot. Mix with the meat, two eggs, garlic, mirin, cornstarch, salt and pepper. Shape into small meatballs.", "Sauté onion in a little oil, followed by celery and finally garlic, for about 2 minutes.", "Add water, bouillon and pepper. Simmer for 10 minutes to develop flavour.", "Add meatballs and simmer approximately 30 minutes, until fully cooked (pork 71°C, chicken 74°C at centre).", "Crack up to four eggs into the soup. Poach until cooked to your preference; firm yolks take longer than 2–4 minutes.", "Taste and add fish sauce if needed. Add cilantro and misua noodles; cook until tender and turn off the heat.", "Serve hot with steamed rice."],
     note: "Amounts for soup vegetables, cilantro and noodles were not specified in the original recording; adjust to taste.",
-    tip: { title: "Family noodle tip", text: "If misua is unavailable, use very fine rice noodles. Soak them in water while preparing the soup, drain, and add near the end. Misua normally does not require soaking." } },
+    tips: [{ title: "Family noodle tip", text: "If misua is unavailable, use very fine rice noodles. Soak them in water while preparing the soup, drain, and add near the end. Misua normally does not require soaking." }] },
+  { id: "chicken-lugaw", no: 14, title: "Filipino Chicken Lugaw", serves: "About 4 servings", time: "10–15 min prep · 35–40 min cook", mins: 55, tags: ["Family recipe", "Chicken", "One pot"], img: "img/chicken-lugaw.jpg",
+    intro: "A comforting Filipino rice porridge made with tender marinated chicken breast, ginger and chicken broth. Served with fresh coriander, spring onions and optional crispy fried tofu with a homemade garlic-vinegar dipping sauce.",
+    ingredients: ["## For the lugaw", "1 cup uncooked rice", "6–7 cups water", "2 chicken breasts, thinly sliced", "Fresh ginger, thinly sliced (to taste)", "Chicken bouillon or chicken soup powder (to taste)", "Salt and black pepper (to taste)",
+      "## For the chicken marinade", "1 tbsp light soy sauce", "1 tbsp oyster sauce", "1 tsp cornstarch", "1 tbsp water", "1 tsp cooking oil", "Black pepper, to taste",
+      "## Fresh garnishes", "Fresh cilantro (coriander), chopped", "Green onions (spring onions), chopped", "Extra black pepper, to taste",
+      "## Optional crispy fried tofu", "Firm tofu, sliced into bite-sized pieces", "Cooking oil, for frying",
+      "## Garlic-vinegar dipping sauce", "Vinegar", "Fresh garlic, minced", "Soy sauce", "Salt", "Black pepper"],
+    note: "Mix the dipping sauce ingredients to taste. Quantities not specified in the original family instructions are intentionally left to taste.",
+    method: ["## Marinate the chicken", "Thinly slice the two chicken breasts.", "Place the chicken in a bowl.", "Add the light soy sauce, oyster sauce, cornstarch, water, oil and black pepper.", "Mix thoroughly until all the chicken is coated.", "Refrigerate while preparing and cooking the rice.",
+      "## Cook the rice", "Bring 6–7 cups of water to a boil in a large saucepan.", "Add 1 cup of rice.", "Stir once when the rice begins boiling.", "Continue cooking at a gentle boil for approximately 25 minutes, until the rice softens and begins breaking down into a porridge.",
+      "## Add the chicken", "After 25 minutes, add the marinated chicken slices to the boiling rice.", "Stir frequently to separate the chicken pieces.", "Continue cooking for approximately 5 minutes, or until the chicken is completely cooked.",
+      "## Add the ginger", "Add the thinly sliced fresh ginger.", "Allow the lugaw to simmer until the ginger releases its flavour and the chicken is fully cooked.",
+      "## Final seasoning", "Add chicken bouillon or chicken soup powder at the very end.", "Stir thoroughly.", "Taste and adjust with salt and black pepper as required.",
+      "> Important: keep the lugaw slightly soupy rather than too thick. The rice continues to absorb water as it sits. Add extra hot water when necessary to maintain the desired consistency.",
+      "## Optional crispy fried tofu", "Slice firm tofu into bite-sized pieces.", "Pat the tofu dry.", "Heat cooking oil in a frying pan.", "Fry the tofu until golden and crispy on the outside.", "Remove from the pan and drain excess oil.",
+      "> The tofu should be properly crispy before serving.",
+      "## Garlic-vinegar dipping sauce", "Combine vinegar, minced garlic and soy sauce in a small bowl.", "Add salt and black pepper to taste.", "Mix well.", "Serve alongside the crispy fried tofu for dipping.",
+      "## To serve", "Ladle the hot chicken lugaw into individual bowls.", "Sprinkle with freshly chopped coriander and spring onions.", "Add freshly ground black pepper to taste.", "Serve the crispy fried tofu on the side, accompanied by the garlic-vinegar dipping sauce."],
+    tips: [{ title: "Family cooking tips", items: ["Slice the chicken thinly so it cooks quickly and stays tender.", "Add the chicken only after the rice has boiled for 25 minutes.", "Add chicken bouillon as the final seasoning ingredient.", "Keep the lugaw relatively loose because it thickens considerably as it cools.", "Add the fresh coriander and spring onions just before eating.", "Fry the tofu until genuinely crispy for the best texture.", "Serve the dipping sauce separately so everyone can season their tofu as they prefer."] }],
+    source: "Our family recipe. Transcribed from our family’s spoken cooking instructions, 2 December 2026." },
 ];
 const FILTERS = ["All", "Favourites", "Family recipe", "Quick", "Chicken", "Beef & pork", "Pasta", "Salads", "Vegetarian", "One pot", "Baking & breakfast"];
 
@@ -274,6 +300,17 @@ const byId = id => RECIPES.find(r => r.id === id);
 const pad = n => String(n).padStart(2, "0");
 const isOptional = t => /^optional/i.test(t);
 const isHeading = t => t.startsWith("## ");
+const isNote = t => t.startsWith("> ");
+/* Method entries: "## " starts a section, "> " is a note on the step before it. */
+function stepList(r) {
+  const out = []; let section = "";
+  r.method.forEach((t, idx) => {
+    if (isHeading(t)) section = t.slice(3);
+    else if (isNote(t)) { if (out.length) out[out.length - 1].notes.push(t.slice(2)); }
+    else out.push({ idx, text: t, section, n: out.length + 1, notes: [] });
+  });
+  return out;
+}
 
 function photo(r) {
   return r.img ? `<img src="${r.img}" alt="${esc(r.title)}" loading="lazy">`
@@ -331,6 +368,7 @@ function linkify(text, ri, si) {
 function findTimer(text) {
   const h = text.match(/about (\d+) hours?/i);
   if (h) return { mins: +h[1] * 60, label: `${h[1]} hr` };
+  if (/after \d+ minutes?/i.test(text)) return null;
   const m = text.match(/(?:(\d+)–)?(\d+) minutes?/i);
   if (m) return { mins: +m[2], label: `${m[2]} min` };
   return null;
@@ -345,6 +383,7 @@ function renderRecipe(r) {
       <div class="r-title">
         <div class="eyebrow mono">Recipe ${pad(r.no)} of ${RECIPES.length}</div>
         <h1>${esc(r.title)}</h1>
+        ${r.intro ? `<p class="intro">${esc(r.intro)}</p>` : ""}
         <div class="facts"><span class="fact">${esc(r.serves)}</span><span class="fact">${esc(r.time)}</span>${r.tags.map(t => `<span class="fact" style="background:transparent;border:1px solid var(--line);color:var(--muted)">${esc(t)}</span>`).join("")}</div>
         <div class="actions">
           <button class="pill-btn primary" id="cookBtn" type="button">Start cooking</button>
@@ -362,9 +401,10 @@ function renderRecipe(r) {
       </div>
       <div>
         <div class="sec-h"><h2>Method</h2></div>
-        <ol class="steps">${r.method.map((t, i) => `<li><div class="step ${p.steps.includes(i) ? "done" : ""}" data-i="${i}" role="button" tabindex="0" aria-pressed="${p.steps.includes(i)}"><span class="n">${i + 1}</span><span class="txt">${linkify(t, r.id, i)}</span></div></li>`).join("")}</ol>
+        <ol class="steps">${stepList(r).map((s, k, all) => `${s.section && s.section !== all[k - 1]?.section ? `<li class="step-h">${esc(s.section)}</li>` : ""}<li><div class="step ${p.steps.includes(s.idx) ? "done" : ""}" data-i="${s.idx}" role="button" tabindex="0" aria-pressed="${p.steps.includes(s.idx)}"><span class="n">${s.n}</span><span class="txt">${linkify(s.text, r.id, s.n - 1)}${s.notes.map(n => `<span class="step-note">${esc(n)}</span>`).join("")}</span></div></li>`).join("")}</ol>
         <p class="hint">Tap a step to mark it done.</p>
-        ${r.tip ? `<aside class="tip"><h3>${esc(r.tip.title)}</h3><p>${esc(r.tip.text)}</p></aside>` : ""}
+        ${(r.tips || []).map(t => `<aside class="tip"><h3>${esc(t.title)}</h3>${t.text ? `<p>${esc(t.text)}</p>` : ""}${t.items ? `<ul>${t.items.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</aside>`).join("")}
+        ${r.source ? `<p class="hint">${esc(r.source)}</p>` : ""}
       </div>
     </section>`;
   const save = () => { progress[r.id] = p; store.set("progress", progress); };
@@ -388,7 +428,8 @@ function renderRecipe(r) {
   });
   $("#addList").addEventListener("click", () => {
     const have = new Set(shopping.filter(s => s.rid === r.id).map(s => s.text));
-    const add = r.ingredients.filter(t => !isOptional(t) && !isHeading(t) && !have.has(t)).map(text => ({ rid: r.id, text, done: false }));
+    let optSection = false;
+    const add = r.ingredients.filter(t => { if (isHeading(t)) { optSection = isOptional(t.slice(3)); return false; } return !optSection && !isOptional(t) && !have.has(t); }).map(text => ({ rid: r.id, text, done: false }));
     shopping = [...shopping, ...add]; store.set("shopping", shopping); updateCount();
     toast(add.length ? `Added ${add.length} items to your shopping list` : "Already on your shopping list");
   });
@@ -407,6 +448,7 @@ function bindTimerButtons(root) {
 let wakeLock = null;
 async function openCook(r) {
   let i = 0;
+  const steps = stepList(r), last = steps.length - 1;
   const el = document.createElement("div");
   el.className = "cook"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Cook mode: " + r.title);
   document.body.appendChild(el); document.body.style.overflow = "hidden";
@@ -414,26 +456,27 @@ async function openCook(r) {
   const draw = () => {
     el.innerHTML = `
       <div class="cook-top"><span class="t">${esc(r.title)}</span><button class="pill-btn" id="cookClose" type="button">Close</button></div>
-      <div class="progress">${r.method.map((_, k) => `<i class="${k <= i ? "on" : ""}"></i>`).join("")}</div>
+      <div class="progress">${steps.map((_, k) => `<i class="${k <= i ? "on" : ""}"></i>`).join("")}</div>
       <div class="cook-main">
-        <div class="eyebrow mono">Step ${i + 1} of ${r.method.length}${wakeLock ? " · screen stays on" : ""}</div>
-        <p>${linkify(r.method[i], r.id, i)}</p>
+        <div class="eyebrow mono">Step ${i + 1} of ${steps.length}${steps[i].section ? " · " + esc(steps[i].section) : ""}${wakeLock ? " · screen stays on" : ""}</div>
+        <p>${linkify(steps[i].text, r.id, i)}</p>
+        ${steps[i].notes.map(n => `<div class="cook-note">${esc(n)}</div>`).join("")}
       </div>
       <div class="cook-nav">
         <button type="button" id="prev" ${i === 0 ? "disabled" : ""}>Back</button>
-        <button type="button" class="next" id="next">${i === r.method.length - 1 ? "Finished" : "Next step"}</button>
+        <button type="button" class="next" id="next">${i === last ? "Finished" : "Next step"}</button>
       </div>`;
     bindTimerButtons(el);
     $("#cookClose", el).onclick = close;
     $("#prev", el).onclick = () => { i--; draw(); };
     $("#next", el).onclick = () => {
       const p = progress[r.id] || { ing: [], steps: [] };
-      if (!p.steps.includes(i)) p.steps.push(i); progress[r.id] = p; store.set("progress", progress);
-      if (i === r.method.length - 1) { close(); toast("Look what you made!"); } else { i++; draw(); }
+      if (!p.steps.includes(steps[i].idx)) p.steps.push(steps[i].idx); progress[r.id] = p; store.set("progress", progress);
+      if (i === last) { close(); toast("Look what you made!"); } else { i++; draw(); }
     };
     $("#next", el).focus();
   };
-  const key = e => { if (e.key === "Escape") close(); if (e.key === "ArrowRight" && i < r.method.length - 1) { i++; draw(); } if (e.key === "ArrowLeft" && i > 0) { i--; draw(); } };
+  const key = e => { if (e.key === "Escape") close(); if (e.key === "ArrowRight" && i < last) { i++; draw(); } if (e.key === "ArrowLeft" && i > 0) { i--; draw(); } };
   function close() {
     document.removeEventListener("keydown", key); el.remove(); document.body.style.overflow = "";
     try { wakeLock?.release(); } catch {} wakeLock = null; renderRecipe(r);
