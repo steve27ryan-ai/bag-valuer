@@ -279,6 +279,9 @@
   .target-barwrap { height: 12px; background: var(--pearl); border-radius: 999px; overflow: hidden; }
   .target-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--bronze-pale), var(--bronze)); border-radius: 999px; transition: width 0.5s ease; }
   .target.hit .target-bar { background: linear-gradient(90deg, #8bbf7a, #5f9e52); }
+  .target-daily { background: var(--ivory); border-top-width: 2px; padding-top: 15px; padding-bottom: 15px; }
+  .target-daily .target-cur { font-size: 1.7rem; }
+  .target-daily .target-tgt { font-size: 1.15rem; }
   .target-foot { font-size: 0.84rem; color: var(--stone); margin-top: 11px; }
   .target-foot b { color: var(--bronze-deep); font-weight: 500; }
   .target.hit .target-foot b { color: #4e8743; }
@@ -830,16 +833,47 @@
     <form id="tgtForm" hidden>
       <div class="target-fields">
         <label>Sales so far
-          <span class="target-euro"><span>€</span><input type="number" id="tgtCurIn" min="0" step="1000" inputmode="numeric" placeholder="0"></span>
+          <span class="target-euro"><span>€</span><input type="number" id="tgtCurIn" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></span>
         </label>
         <label>Month target
-          <span class="target-euro"><span>€</span><input type="number" id="tgtTgtIn" min="0" step="1000" inputmode="numeric" placeholder="0"></span>
+          <span class="target-euro"><span>€</span><input type="number" id="tgtTgtIn" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></span>
         </label>
       </div>
       <div class="target-actions">
         <button type="submit" class="btn-solid" id="tgtSave">Save</button>
         <button type="button" class="linkbtn" id="tgtCancel">cancel</button>
         <span class="co-savemsg" id="tgtMsg"></span>
+      </div>
+    </form>
+  </section>
+
+  <section class="target target-daily" id="dailyTargetCard" hidden>
+    <div class="target-head">
+      <span class="target-h">Daily sales target · <span id="dtDay">—</span></span>
+      <button class="linkbtn" id="dtEdit" type="button">update</button>
+    </div>
+    <div id="dtView">
+      <div class="target-nums">
+        <span class="target-cur" id="dtCur">€0</span>
+        <span class="target-of">of</span>
+        <span class="target-tgt" id="dtTgt">—</span>
+      </div>
+      <div class="target-barwrap"><div class="target-bar" id="dtBar"></div></div>
+      <div class="target-foot" id="dtFoot">—</div>
+    </div>
+    <form id="dtForm" hidden>
+      <div class="target-fields">
+        <label>Sales so far today
+          <span class="target-euro"><span>€</span><input type="number" id="dtCurIn" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></span>
+        </label>
+        <label>Today's target
+          <span class="target-euro"><span>€</span><input type="number" id="dtTgtIn" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></span>
+        </label>
+      </div>
+      <div class="target-actions">
+        <button type="submit" class="btn-solid" id="dtSave">Save</button>
+        <button type="button" class="linkbtn" id="dtCancel">cancel</button>
+        <span class="co-savemsg" id="dtMsg"></span>
       </div>
     </form>
   </section>
@@ -1325,7 +1359,7 @@
     } else {
       codeInput.focus();
     }
-    if (lock.classList.contains("hide")) { loadMessages(); loadTarget(); }
+    if (lock.classList.contains("hide")) { loadMessages(); loadTarget(); loadDailyTarget(); }
   }
 
   async function verify(code) {
@@ -1351,6 +1385,7 @@
       lock.classList.add("hide");
       loadMessages();
       loadTarget();
+      loadDailyTarget();
     } else {
       lerr.textContent = "That passcode isn't right.";
       codeInput.value = "";
@@ -2670,7 +2705,12 @@
   // ── Monthly sales target ──────────────────────────────────────
   const targetCard = document.getElementById("targetCard");
   let tgtData = { month: null, target: 0, current: 0 };
-  function fmtEur(n) { return "€" + Math.round(Number(n) || 0).toLocaleString("en-IE"); }
+  function fmtEur(n) {
+    const v = Number(n) || 0;
+    // Show cents only when the amount actually has them, so €279,000 stays clean but €1,234.56 is exact.
+    const hasCents = Math.round(v * 100) % 100 !== 0;
+    return "€" + v.toLocaleString("en-IE", { minimumFractionDigits: hasCents ? 2 : 0, maximumFractionDigits: 2 });
+  }
   function tgtMonthName(ym) {
     if (!ym) return "—";
     const [y, m] = ym.split("-").map(Number);
@@ -2741,8 +2781,84 @@
     } catch (e) { msg.textContent = "Couldn't save."; }
   }
 
+  // ── Daily sales target ────────────────────────────────────────
+  const dailyTargetCard = document.getElementById("dailyTargetCard");
+  let dtData = { date: null, target: 0, current: 0, suggested: 0 };
+  function dtDayName(ds) {
+    if (!ds) return "—";
+    const [y, m, d] = ds.split("-").map(Number);
+    return new Intl.DateTimeFormat("en-IE", { timeZone: "UTC", weekday: "long", day: "numeric", month: "short" }).format(new Date(Date.UTC(y, m - 1, d)));
+  }
+  function setupDailyTarget() {
+    document.getElementById("dtEdit").onclick = () => {
+      // Prefill with today's figures, or the carried-over target when nothing is set yet.
+      document.getElementById("dtCurIn").value = dtData.current || "";
+      document.getElementById("dtTgtIn").value = (dtData.target || dtData.suggested) || "";
+      document.getElementById("dtMsg").textContent = "";
+      document.getElementById("dtView").hidden = true;
+      document.getElementById("dtForm").hidden = false;
+    };
+    document.getElementById("dtCancel").onclick = () => {
+      document.getElementById("dtForm").hidden = true;
+      document.getElementById("dtView").hidden = false;
+    };
+    document.getElementById("dtForm").onsubmit = saveDailyTarget;
+  }
+  async function loadDailyTarget() {
+    try {
+      const r = await fetch("/api/daily-target", { headers: taskHeaders() });
+      if (r.status === 401) return;
+      const p = await r.json();
+      dtData.date = p.date;
+      dtData.suggested = Number(p.suggested) || 0;
+      dtData.target = (p.target && p.target.target) || dtData.suggested || 0;
+      dtData.current = (p.target && p.target.current) || 0;
+      renderDailyTarget();
+      dailyTargetCard.hidden = false;
+    } catch (e) { /* leave hidden if it can't load */ }
+  }
+  function renderDailyTarget() {
+    document.getElementById("dtDay").textContent = dtDayName(dtData.date);
+    const cur = dtData.current, tgt = dtData.target;
+    document.getElementById("dtCur").textContent = fmtEur(cur);
+    document.getElementById("dtTgt").textContent = tgt ? fmtEur(tgt) : "—";
+    const pct = tgt > 0 ? Math.min(100, (cur / tgt) * 100) : 0;
+    document.getElementById("dtBar").style.width = pct + "%";
+    const hit = tgt > 0 && cur >= tgt;
+    dailyTargetCard.classList.toggle("hit", hit);
+    const foot = document.getElementById("dtFoot");
+    if (!tgt) foot.innerHTML = "No target set yet — tap <b>update</b> to add today's figure.";
+    else if (hit) foot.innerHTML = "🎉 Smashed today's target — <b>" + fmtEur(cur - tgt) + "</b> over!";
+    else foot.innerHTML = "<b>" + Math.round(pct) + "%</b> there · <b>" + fmtEur(tgt - cur) + "</b> to go today";
+  }
+  async function saveDailyTarget(e) {
+    e.preventDefault();
+    const msg = document.getElementById("dtMsg");
+    msg.textContent = "Saving…";
+    try {
+      const r = await fetch("/api/daily-target", {
+        method: "POST", headers: taskHeaders(true),
+        body: JSON.stringify({
+          date: dtData.date,
+          current: Number(document.getElementById("dtCurIn").value) || 0,
+          target: Number(document.getElementById("dtTgtIn").value) || 0,
+          by: currentUser || null,
+        }),
+      });
+      if (r.status === 401) { relock(); return; }
+      const p = await r.json();
+      if (!r.ok) { msg.textContent = p.error || "Couldn't save."; return; }
+      dtData.target = p.target.target; dtData.current = p.target.current;
+      renderDailyTarget();
+      document.getElementById("dtForm").hidden = true;
+      document.getElementById("dtView").hidden = false;
+      msg.textContent = "";
+    } catch (e) { msg.textContent = "Couldn't save."; }
+  }
+
   function setupMessages() {
     setupTarget();
+    setupDailyTarget();
     msgToggle.onclick = () => {
       msgAdd.hidden = !msgAdd.hidden;
       if (!msgAdd.hidden) msgInput.focus();
