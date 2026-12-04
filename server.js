@@ -167,6 +167,46 @@ const targetStore = {
   },
 };
 
+// ── Daily sales target ────────────────────────────────────────────
+// One row per day (YYYY-MM-DD). The target carries over from the most recent day that had
+// one set, so staff don't re-enter it each morning; the running total starts at 0 each day.
+const DAILY_TARGET_FILE = join(__dirname, "daily_targets.local.json");
+function dailyTargetRead() { try { return existsSync(DAILY_TARGET_FILE) ? JSON.parse(readFileSync(DAILY_TARGET_FILE, "utf8")) : []; } catch { return []; } }
+function dailyTargetWrite(a) { writeFileSync(DAILY_TARGET_FILE, JSON.stringify(a, null, 2)); }
+const dailyTargetStore = {
+  async get(date) {
+    if (supabase) {
+      const { data, error } = await supabase.from("daily_targets").select("*").eq("date", date).maybeSingle();
+      if (error) throw new Error(error.message);
+      return data || null;
+    }
+    return dailyTargetRead().find((r) => r.date === date) || null;
+  },
+  // The target from the most recent earlier day (for the carry-over default), or 0.
+  async latestTarget(beforeDate) {
+    if (supabase) {
+      const { data, error } = await supabase.from("daily_targets").select("target")
+        .lt("date", beforeDate).order("date", { ascending: false }).limit(1);
+      if (error) throw new Error(error.message);
+      return (data && data[0] && Number(data[0].target)) || 0;
+    }
+    const prior = dailyTargetRead().filter((r) => r.date < beforeDate).sort((a, b) => (a.date < b.date ? 1 : -1));
+    return (prior[0] && Number(prior[0].target)) || 0;
+  },
+  async set(date, { target, current, by }) {
+    const row = { date, target, current, updated_by: by || null, updated_at: new Date().toISOString() };
+    if (supabase) {
+      const { error } = await supabase.from("daily_targets").upsert(row, { onConflict: "date" });
+      if (error) throw new Error(error.message);
+      return row;
+    }
+    const arr = dailyTargetRead(); const i = arr.findIndex((r) => r.date === date);
+    if (i >= 0) arr[i] = row; else arr.push(row);
+    dailyTargetWrite(arr);
+    return row;
+  },
+};
+
 // ── Message board ─────────────────────────────────────────────────
 // Team updates (e.g. weekly sales target). Supabase `messages` table in prod, local file in dev.
 const MSG_FILE = join(__dirname, "messages.local.json");
@@ -1986,6 +2026,7 @@ app.delete("/api/vacations/:id", requireCode, async (req, res) => {
 
 // ── Monthly sales target API ──────────────────────────────────────
 function dublinMonth(d = new Date()) { return dublinDate(d).slice(0, 7); }
+const money2 = (v) => Math.max(0, Math.round((Number(v) || 0) * 100) / 100); // keep cents
 app.get("/api/sales-target", requireCode, async (req, res) => {
   try {
     const month = /^\d{4}-\d{2}$/.test(req.query.month || "") ? req.query.month : dublinMonth();
@@ -1996,9 +2037,25 @@ app.post("/api/sales-target", requireCode, async (req, res) => {
   try {
     const b = req.body || {};
     const month = /^\d{4}-\d{2}$/.test(b.month || "") ? b.month : dublinMonth();
-    const target = Math.max(0, Math.round(Number(b.target) || 0));
-    const current = Math.max(0, Math.round(Number(b.current) || 0));
-    const row = await targetStore.set(month, { target, current, by: String(b.by || "").trim().slice(0, 80) });
+    const row = await targetStore.set(month, { target: money2(b.target), current: money2(b.current), by: String(b.by || "").trim().slice(0, 80) });
+    res.json({ target: row });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+// ── Daily sales target API ────────────────────────────────────────
+app.get("/api/daily-target", requireCode, async (req, res) => {
+  try {
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(req.query.date || "") ? req.query.date : dublinDate();
+    const row = await dailyTargetStore.get(date);
+    const suggested = row ? Number(row.target) : await dailyTargetStore.latestTarget(date);
+    res.json({ date, target: row, suggested });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+app.post("/api/daily-target", requireCode, async (req, res) => {
+  try {
+    const b = req.body || {};
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(b.date || "") ? b.date : dublinDate();
+    const row = await dailyTargetStore.set(date, { target: money2(b.target), current: money2(b.current), by: String(b.by || "").trim().slice(0, 80) });
     res.json({ target: row });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
