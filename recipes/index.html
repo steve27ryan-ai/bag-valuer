@@ -281,8 +281,13 @@ const RECIPES = [
       "## To serve", "Ladle the hot chicken lugaw into individual bowls.", "Sprinkle with freshly chopped coriander and spring onions.", "Add freshly ground black pepper to taste.", "Serve the crispy fried tofu on the side, accompanied by the garlic-vinegar dipping sauce."],
     tips: [{ title: "Family cooking tips", items: ["Slice the chicken thinly so it cooks quickly and stays tender.", "Add the chicken only after the rice has boiled for 25 minutes.", "Add chicken bouillon as the final seasoning ingredient.", "Keep the lugaw relatively loose because it thickens considerably as it cools.", "Add the fresh coriander and spring onions just before eating.", "Fry the tofu until genuinely crispy for the best texture.", "Serve the dipping sauce separately so everyone can season their tofu as they prefer."] }],
     source: "Our family recipe. Transcribed from our family’s spoken cooking instructions, 2 December 2026." },
+  { id: "garlic-broccolini", no: 15, title: "Lolita’s Garlic Broccolini", serves: "2–3 as a side", time: "5 min prep · 5–7 min cook", mins: 12, tags: ["Family recipe", "Quick", "Sides"], img: "img/garlic-broccolini.jpg",
+    intro: "Lolita’s recipe for crisp-tender broccolini tossed in a hot wok with plenty of garlic, a splash of mirin and just enough oyster sauce to coat.",
+    ingredients: ["1 bunch broccolini", "3–4 cloves garlic, chopped", "1 tbsp vegetable oil", "1–2 tsp oyster sauce, or to taste", "A small splash of mirin", "2 tbsp broccolini cooking water", "A drizzle of sesame oil (optional)"],
+    method: ["Bring a pot of water to a boil.", "Add the broccolini and boil for approximately 2–4 minutes, until tender but still slightly crisp.", "While it boils, heat a carbon steel wok or frying pan with vegetable oil.", "Reserve 2 tablespoons of cooking water, then drain the broccolini and transfer it carefully to the hot pan.", "Stir-fry briefly, then add the chopped garlic. Keep stirring so the garlic doesn’t burn.", "Add approximately 2 tablespoons of the broccolini cooking water.", "Pour in a little mirin for sweetness, followed by a small amount of oyster sauce.", "Toss everything together until the broccolini is glossy and coated.", "Finish with a little sesame oil, if desired, and serve immediately."],
+    tips: [{ title: "Cook’s tip", text: "Don’t add too much oyster sauce. The garlic should be the star of the dish! You can always drizzle a little extra oyster sauce over the broccolini when serving." }] },
 ];
-const FILTERS = ["All", "Favourites", "Family recipe", "Quick", "Chicken", "Beef & pork", "Pasta", "Salads", "Vegetarian", "One pot", "Baking & breakfast"];
+const FILTERS = ["All", "Favourites", "Family recipe", "Quick", "Chicken", "Beef & pork", "Pasta", "Salads", "Vegetarian", "One pot", "Sides", "Baking & breakfast"];
 
 /* ---------- storage (per-browser, optional) ---------- */
 const store = {
@@ -298,7 +303,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const byId = id => RECIPES.find(r => r.id === id);
 const pad = n => String(n).padStart(2, "0");
-const isOptional = t => /^optional/i.test(t);
+const isOptional = t => /^optional/i.test(t) || /\(optional\)$/i.test(t);
 const isHeading = t => t.startsWith("## ");
 const isNote = t => t.startsWith("> ");
 /* Method entries: "## " starts a section, "> " is a note on the step before it. */
@@ -395,7 +400,7 @@ function renderRecipe(r) {
     <section class="sheet">
       <div class="ing-box">
         <div class="sec-h"><h2>Ingredients</h2><button class="link-btn" id="resetBtn" type="button">Reset ticks</button></div>
-        <ul class="ing">${r.ingredients.map((t, i) => isHeading(t) ? `<li class="ing-h">${esc(t.slice(3))}</li>` : `<li><label><input type="checkbox" id="ing-${r.id}-${i}" data-i="${i}" ${p.ing.includes(i) ? "checked" : ""}><span>${esc(t.replace(/^Optional:?\s*/i, ""))}${isOptional(t) ? '<span class="opt">optional</span>' : ""}</span></label></li>`).join("")}</ul>
+        <ul class="ing">${r.ingredients.map((t, i) => isHeading(t) ? `<li class="ing-h">${esc(t.slice(3))}</li>` : `<li><label><input type="checkbox" id="ing-${r.id}-${i}" data-i="${i}" ${p.ing.includes(i) ? "checked" : ""}><span>${esc(t.replace(/^Optional:?\s*/i, "").replace(/\s*\(optional\)$/i, ""))}${isOptional(t) ? '<span class="opt">optional</span>' : ""}</span></label></li>`).join("")}</ul>
         ${r.note ? `<p class="hint">${esc(r.note)}</p>` : ""}
         <p class="hint">Tick things off as you gather them.</p>
       </div>
