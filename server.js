@@ -819,6 +819,7 @@ app.use((req, res, next) => {
 });
 app.use(express.static(join(__dirname, "public")));
 app.use("/recipes", express.static(join(__dirname, "recipes"))); // Look What Steve Made! recipe app
+app.use("/recipes-v2", express.static(join(__dirname, "recipes-v2"))); // premium redesign of the recipe app
 
 // Tells the frontend whether a passcode is required, whether history is on, and the staff list.
 app.get("/api/session", async (req, res) => {

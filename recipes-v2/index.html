@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- /standalone-head -->
+<title>Look What Steve Made!</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: a printed family cookbook — full-bleed photo covers, serif titles over images, a featured "tonight" spread,
+   a family shelf, then the index; recipe pages open on a full-bleed photo with an ingredients/method switch on phones. */
+:root {
+  --bg: #f5f6f2;
+  --surface: #ffffff;
+  --ink: #16201a;
+  --muted: #5f6b64;
+  --line: #e2e6e0;
+  --accent: #1f4535;        /* bottle green from the original book */
+  --accent-ink: #ffffff;
+  --accent-soft: #e6eee9;
+  --gold: #a77a22;          /* numerals, timers, done states */
+  --gold-soft: #f5edda;
+  --scrim: rgba(8, 16, 12, .78);
+  --bar: rgba(245, 246, 242, .86);
+  --shadow: 0 1px 2px rgba(22,32,26,.05), 0 12px 32px rgba(22,32,26,.08);
+  --f-display: "Instrument Serif", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --f-body: "Figtree", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e1310; --surface: #161d19; --ink: #eef2ee; --muted: #9aa79f; --line: #26302b;
+  --accent: #9bd0b3; --accent-ink: #0d1712; --accent-soft: #1b2822; --gold: #e0b45a; --gold-soft: #2a2416;
+  --bar: rgba(14, 19, 16, .86); --shadow: 0 1px 2px rgba(0,0,0,.4);
+  color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --bg: #0e1310; --surface: #161d19; --ink: #eef2ee; --muted: #9aa79f; --line: #26302b;
+  --accent: #9bd0b3; --accent-ink: #0d1712; --accent-soft: #1b2822; --gold: #e0b45a; --gold-soft: #2a2416;
+  --bar: rgba(14, 19, 16, .86); --shadow: 0 1px 2px rgba(0,0,0,.4);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--f-body); padding-block: 0 64px; -webkit-font-smoothing: antialiased; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+button { font: inherit; color: inherit; cursor: pointer; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 8px; }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 400; text-wrap: balance; margin: 0; line-height: 1.02; letter-spacing: -.01em; }
+.label { font-size: .72rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+.icon { width: 16px; height: 16px; flex: 0 0 auto; }
+img.ph { opacity: 0; transition: opacity .5s ease; }
+img.ph.in { opacity: 1; }
+
+/* Header */
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 8; background: var(--bar); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid var(--line); }
+.bar .wrap { display: flex; align-items: center; gap: 12px; padding-block: 12px; }
+.brand { font-family: var(--f-display); font-size: 1.5rem; line-height: 1; text-decoration: none; margin-right: auto; white-space: nowrap; color: var(--ink); }
+.brand em { color: var(--accent); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 9px 16px; font-size: .92rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.btn:hover { border-color: var(--ink); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.ghost { background: transparent; }
+.count { background: var(--gold); color: #1b1405; border-radius: 999px; font-size: .7rem; padding: 0 7px; font-weight: 700; line-height: 1.6; }
+.lbl-short { display: none; }
+@media (max-width: 420px) { .brand { font-size: 1.3rem; } .lbl-long { display: none; } .lbl-short { display: inline; } }
+
+/* Full-bleed photo bands (home cover + recipe hero) */
+.cover { position: relative; overflow: hidden; background: #1a241e; color: #fff; }
+.cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,16,12,.15) 0%, rgba(8,16,12,0) 35%, var(--scrim) 100%); }
+.cover .wrap { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; }
+.cover .label { color: #f1d9a6; }
+@media (min-width: 900px) {
+  .cover { max-width: 1120px; margin: 20px auto 0; border-radius: 24px; width: calc(100% - 40px); }
+  .cover .wrap { padding-left: 48px; padding-right: 48px; }
+}
+.home-cover .wrap { min-height: clamp(340px, 52vw, 580px); padding-block: 40px 44px; }
+.home-cover h1 { font-size: clamp(3.2rem, 10vw, 7.2rem); max-width: 12ch; }
+.home-cover h1 em { font-style: italic; color: #f1d9a6; }
+.home-cover p { margin: 4px 0 0; font-size: 1.05rem; opacity: .9; max-width: 44ch; }
+.home-cover .btn { align-self: flex-start; margin-top: 14px; background: #fff; color: #16201a; border-color: #fff; }
+
+section.block { margin-top: clamp(44px, 7vw, 76px); }
+.sec-title { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.sec-title h2 { font-size: clamp(2rem, 4.4vw, 2.8rem); }
+.sec-title p { margin: 6px 0 0; color: var(--muted); }
+
+/* Tonight's pick */
+.feature { display: grid; grid-template-columns: 1fr; border-radius: 20px; overflow: hidden; background: var(--surface); box-shadow: var(--shadow); text-align: left; border: 0; padding: 0; width: 100%; }
+@media (min-width: 760px) { .feature { grid-template-columns: 1.35fr 1fr; } }
+.feature .pic { aspect-ratio: 3 / 2; max-width: 100%; overflow: hidden; background: var(--accent-soft); }
+@media (min-width: 760px) { .feature .pic { aspect-ratio: auto; min-height: 380px; } }
+.feature .pic img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .8s ease; }
+.feature:hover .pic img { transform: scale(1.03); }
+.feature .txt { padding: clamp(22px, 4vw, 44px); display: flex; flex-direction: column; justify-content: center; gap: 14px; min-width: 0; }
+.feature h3 { font-size: clamp(2.2rem, 4.6vw, 3.4rem); }
+.feature p { margin: 0; color: var(--muted); max-width: 46ch; }
+.feature .go { margin-top: 6px; align-self: flex-start; }
+
+/* Cards */
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; color: var(--muted); font-size: .88rem; }
+.meta span { display: inline-flex; align-items: center; gap: 6px; }
+.card { display: flex; flex-direction: column; gap: 12px; text-align: left; padding: 0; border: 0; background: none; min-width: 0; }
+.card .pic { position: relative; aspect-ratio: 4 / 3; max-width: 100%; border-radius: 16px; overflow: hidden; background: var(--accent-soft); }
+.card .pic img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s ease, opacity .5s ease; }
+.card:hover .pic img { transform: scale(1.05); }
+.card .no { position: absolute; top: 10px; left: 10px; background: rgba(255,255,255,.92); color: #16201a; border-radius: 999px; padding: 2px 9px; font-size: .72rem; font-weight: 700; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+.card .fav { position: absolute; top: 10px; right: 10px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.92); color: #a77a22; }
+.card h3 { font-size: 1.55rem; line-height: 1.08; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 34px 24px; }
+.shelf { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(250px, 300px); gap: 22px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; scrollbar-width: thin; }
+.shelf .card { scroll-snap-align: start; }
+
+/* Index tools */
+.tools { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 14px; }
+.search { flex: 1 1 280px; min-width: 0; position: relative; }
+.search input { width: 100%; padding: 13px 16px 13px 44px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; }
+.search input:focus { outline: none; border-color: var(--accent); }
+.search svg { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px; }
+.chip { border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 6px 14px; font-size: .88rem; color: var(--muted); }
+.chip:hover { color: var(--ink); border-color: var(--muted); }
+.chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); font-weight: 600; }
+.empty { padding: 48px 0; color: var(--muted); text-align: center; grid-column: 1 / -1; }
+
+/* Recipe hero */
+.r-cover .wrap { min-height: clamp(320px, 46vw, 560px); padding-block: 18px 36px; justify-content: space-between; }
+.r-top { display: flex; justify-content: space-between; gap: 10px; }
+.glass { display: inline-flex; align-items: center; gap: 8px; padding: 9px 15px; border-radius: 999px; background: rgba(12,20,16,.42); color: #fff; border: 1px solid rgba(255,255,255,.22); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); font-weight: 600; font-size: .9rem; text-decoration: none; }
+.glass:hover { background: rgba(12,20,16,.6); }
+.glass[aria-pressed="true"] { background: #fff; color: #16201a; }
+.r-cover h1 { font-size: clamp(2.8rem, 7.4vw, 5.6rem); max-width: 16ch; }
+.r-intro { display: grid; gap: 18px; padding-block: 28px 8px; border-bottom: 1px solid var(--line); }
+.r-intro .lede { font-family: var(--f-display); font-size: clamp(1.35rem, 2.6vw, 1.7rem); line-height: 1.3; margin: 0; max-width: 46ch; }
+.facts { display: flex; flex-wrap: wrap; gap: 10px 28px; padding-bottom: 22px; }
+.fact { display: flex; align-items: center; gap: 10px; }
+.fact .icon { width: 20px; height: 20px; color: var(--gold); }
+.fact b { display: block; font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.fact span { font-weight: 600; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; padding-bottom: 24px; }
+
+/* Ingredients / method */
+.switch { display: none; }
+@media (max-width: 759px) {
+  .switch { display: flex; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 61px); z-index: 6; background: var(--bg); padding-block: 12px; margin-top: 4px; }
+  .switch .seg { display: flex; width: 100%; background: var(--accent-soft); border-radius: 999px; padding: 4px; }
+  .switch button { flex: 1; border: 0; background: transparent; border-radius: 999px; padding: 9px 10px; font-weight: 600; color: var(--muted); }
+  .switch button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+  .sheet[data-tab="ing"] .method-col, .sheet[data-tab="method"] .ing-col { display: none; }
+}
+.sheet { display: grid; gap: 40px; margin-top: 26px; grid-template-columns: 1fr; }
+@media (min-width: 760px) { .sheet { grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 56px; } .ing-col { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 84px); align-self: start; } }
+.col-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.col-h h2 { font-size: 2.1rem; }
+.link-btn { background: none; border: 0; color: var(--muted); font-size: .84rem; text-decoration: underline; text-underline-offset: 3px; padding: 2px; }
+.ing { list-style: none; padding: 0; margin: 0; }
+.ing li { border-bottom: 1px solid var(--line); }
+.ing li.ing-h { border: 0; padding: 22px 0 4px; }
+.ing li.ing-h:first-child { padding-top: 6px; }
+.ing label { display: flex; gap: 14px; align-items: flex-start; padding: 12px 2px; cursor: pointer; }
+.ing input { appearance: none; flex: 0 0 auto; width: 22px; height: 22px; margin: 1px 0 0; border: 1.5px solid var(--muted); border-radius: 50%; display: grid; place-items: center; cursor: pointer; transition: background .2s, border-color .2s; }
+.ing input:checked { background: var(--gold); border-color: var(--gold); }
+.ing input:checked::after { content: ""; width: 5px; height: 10px; border: solid #1b1405; border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
+.ing input:checked + span { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--gold); }
+.opt { font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); margin-left: 6px; font-weight: 600; white-space: nowrap; }
+.hint { color: var(--muted); font-size: .86rem; margin: 14px 0 0; max-width: 60ch; }
+
+.steps { list-style: none; padding: 0; margin: 0; }
+.step-h { font-family: var(--f-display); font-size: 1.6rem; color: var(--accent); padding: 26px 0 6px; }
+.step-h:first-child { padding-top: 4px; }
+.step { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 8px; padding: 18px 0; border-bottom: 1px solid var(--line); cursor: pointer; border-radius: 0; }
+.step .n { font-family: var(--f-display); font-size: 2.4rem; line-height: .9; color: var(--gold); font-variant-numeric: lining-nums; }
+.step .txt { font-size: 1.06rem; max-width: 62ch; }
+.step.done .txt { color: var(--muted); }
+.step.done .n { color: var(--line); }
+.step-note { display: block; margin-top: 10px; padding: 10px 14px; border-left: 3px solid var(--gold); background: var(--gold-soft); border-radius: 0 10px 10px 0; font-size: .95rem; }
+.timer-btn { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; border: 1px solid var(--gold); color: var(--ink); border-radius: 999px; padding: 4px 12px; font-size: .84rem; font-weight: 600; background: transparent; }
+.timer-btn:hover { background: var(--gold-soft); }
+.temp { font-weight: 600; color: var(--accent); white-space: nowrap; }
+.tip { margin-top: 30px; padding: 24px 26px; border-radius: 18px; background: var(--gold-soft); }
+.tip h3 { font-size: 1.7rem; margin-bottom: 8px; }
+.tip p { margin: 0; max-width: 62ch; }
+.tip ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; max-width: 62ch; }
+.source { font-family: var(--f-display); font-style: italic; font-size: 1.1rem; color: var(--muted); margin-top: 22px; }
+
+/* Cook mode */
+.cook { position: fixed; inset: 0; z-index: 20; background: var(--bg); display: flex; flex-direction: column;
+  padding: calc(env(safe-area-inset-top, 0px) + 16px) max(20px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 18px) max(20px, env(safe-area-inset-left, 0px)); }
+.cook > * { max-width: 920px; width: 100%; margin-inline: auto; }
+.cook-top { display: flex; align-items: center; gap: 10px; }
+.cook-top .t { margin-right: auto; font-family: var(--f-display); font-size: 1.4rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.progress { display: flex; gap: 3px; margin-top: 14px; }
+.progress i { flex: 1; height: 3px; border-radius: 3px; background: var(--line); }
+.progress i.on { background: var(--gold); }
+.cook-main { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 18px; overflow-y: auto; }
+.cook-main .big-n { font-family: var(--f-display); font-size: clamp(4rem, 12vw, 7rem); line-height: .8; color: var(--gold); }
+.cook-main p { font-family: var(--f-display); font-size: clamp(1.9rem, 5vw, 3.2rem); line-height: 1.15; margin: 0; text-wrap: pretty; }
+.cook-note { padding: 12px 16px; border-left: 3px solid var(--gold); background: var(--gold-soft); border-radius: 0 12px 12px 0; max-width: 62ch; }
+.cook-nav { display: flex; gap: 10px; }
+.cook-nav button { flex: 1; padding: 17px; border-radius: 999px; font-weight: 700; font-size: 1.02rem; border: 1px solid var(--line); background: var(--surface); }
+.cook-nav .next { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.cook-nav button:disabled { opacity: .4; cursor: default; }
+
+/* Timers, drawer, toast */
+.timers { position: fixed; z-index: 30; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); display: grid; gap: 8px; justify-items: end; }
+.timer { display: flex; align-items: center; gap: 12px; background: var(--ink); color: var(--bg); border-radius: 999px; padding: 8px 8px 8px 18px; box-shadow: var(--shadow); }
+.timer .clock { font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.timer .lbl { font-size: .8rem; opacity: .7; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.timer button { background: var(--bg); color: var(--ink); border: 0; border-radius: 999px; padding: 5px 12px; font-size: .8rem; font-weight: 700; }
+.timer.ring { background: var(--gold); color: #1b1405; animation: pulse 1s infinite; }
+@keyframes pulse { 50% { transform: scale(1.04); } }
+.drawer-bg { position: fixed; inset: 0; z-index: 15; background: rgba(8,16,12,.5); }
+.drawer { position: fixed; z-index: 16; top: 0; right: 0; bottom: 0; width: min(440px, 100%); background: var(--surface); display: flex; flex-direction: column; box-shadow: var(--shadow);
+  padding: calc(env(safe-area-inset-top, 0px) + 22px) max(22px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 22px) 22px; }
+.drawer .col-h h2 { font-size: 2rem; }
+.drawer-body { flex: 1; overflow-y: auto; margin: 10px 0; }
+.drawer h3 { font-family: var(--f-body); font-size: .72rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); margin: 20px 0 2px; }
+.drawer-foot { display: flex; gap: 8px; flex-wrap: wrap; }
+.toast { position: fixed; z-index: 40; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); background: var(--ink); color: var(--bg); padding: 11px 18px; border-radius: 999px; font-size: .92rem; font-weight: 500; }
+
+/* Page entrance */
+#app > * { animation: rise .45s ease both; }
+@keyframes rise { from { transform: translateY(8px); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } img.ph { opacity: 1; } }
+</style>
+<!-- standalone-body -->
+</head>
+<body>
+<!-- /standalone-body -->
+
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#">Look What <em>Steve</em> Made!</a>
+    <button class="btn" id="listBtn" type="button" aria-label="Open shopping list">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+      <span class="lbl-long">Shopping list</span><span class="lbl-short">List</span> <span class="count" id="listCount" hidden>0</span>
+    </button>
+  </div>
+</header>
+<main id="app"></main>
+<div class="timers" id="timers" aria-live="polite"></div>
+
+<script>
+const RECIPES = [
+  { id: "smoky-chorizo-chilli", no: 1, title: "Smoky Chorizo & Three-Bean Chilli", serves: "4–6 servings", time: "45–55 min", mins: 55, tags: ["Beef & pork", "One pot"], img: "img/smoky-chorizo-chilli.jpg",
+    ingredients: ["150–200g chorizo, diced", "1 onion, 1 leek and 2 peppers, chopped", "2 fresh tomatoes and 1 × 400g tin chopped tomatoes", "1–2 tbsp tomato paste", "1 tin each kidney, pinto and cannellini beans, drained", "2 medium potatoes, small dice", "1 beef stock cube in 250ml hot water", "2 tsp paprika (preferably smoked), 1 tsp oregano, 1 tsp cumin", "About ½ sachet Mexican seasoning, to taste", "1–2 tsp Worcestershire sauce", "1 tbsp honey", "Grated cheese, black pepper, optional olive oil"],
+    method: ["Brown chorizo in a large pot for 3–4 minutes; add oil only if needed.", "Add onion, leek and peppers. Cook for 5–7 minutes, then add fresh tomatoes.", "Stir in tomato paste, paprika, oregano, cumin and Mexican seasoning; cook for 1–2 minutes.", "Add tinned tomatoes, potatoes, beef stock and Worcestershire sauce. Cover and simmer 15–20 minutes until potatoes soften.", "Stir in drained beans and simmer 10 minutes more, uncovered if needed to thicken.", "Stir in the honey for the final 2 minutes. Taste before adding salt and serve with grated cheese."] },
+  { id: "tuna-chickpea-salad", no: 2, title: "Mediterranean Tuna & Chickpea Salad", serves: "2 servings", time: "15 min", mins: 15, tags: ["Salads", "Quick"], img: "img/tuna-chickpea-salad.jpg",
+    ingredients: ["1 tin tuna, drained", "1 tin chickpeas, drained and rinsed", "2–3 fresh tomatoes, chopped", "½ onion, finely diced", "1 pepper, diced", "1 ripe avocado, diced", "2 tbsp olive oil", "1 tbsp lemon juice or vinegar", "Salt and freshly ground pepper", "Optional: parsley, olives, feta or oregano"],
+    method: ["Rinse chickpeas and place in a large bowl.", "Add tomatoes, onion and pepper; flake in tuna.", "Whisk olive oil with lemon juice or vinegar, salt and pepper.", "Toss the salad with dressing and any optional extras.", "Fold in avocado immediately before serving."] },
+  { id: "creamy-chicken-stew", no: 3, title: "Creamy Chicken Stew", serves: "4 servings", time: "40–50 min", mins: 50, tags: ["Chicken", "One pot"], img: "img/creamy-chicken-stew.jpg",
+    ingredients: ["500–600g chicken breast, large pieces", "1 large leek, cleaned and sliced", "1 onion, diced", "2 carrots, sliced; 2 celery stalks, chopped", "400–500g potatoes, cubed", "500ml chicken stock", "100–150ml cream", "1–2 tbsp wholegrain mustard", "1 tsp dried thyme", "1 tbsp olive oil or butter; pepper", "Optional: 1 tbsp flour and parsley"],
+    method: ["Lightly brown chicken breast in oil or butter for 2–3 minutes; remove.", "Soften leek, onion, carrots and celery for 5–7 minutes. Stir in flour if using.", "Add potatoes, thyme and stock; simmer 15–20 minutes until potatoes are nearly tender.", "Return chicken and juices; simmer gently for 7–10 minutes, until chicken reaches 74°C internally.", "Turn down heat, stir in cream and wholegrain mustard, warm gently and season."] },
+  { id: "banana-muffins", no: 4, title: "Banana Muffins", serves: "Makes about 12", time: "30–40 min", mins: 40, tags: ["Baking & breakfast"], img: "img/banana-muffins.jpg",
+    ingredients: ["190g plain or wholemeal flour", "1 tsp baking powder; 1 tsp baking soda", "½ tsp salt; 1 tsp cinnamon; ¼ tsp nutmeg", "3 large ripe bananas, mashed", "85g unsalted butter, melted (or coconut oil)", "135g brown sugar", "1 large egg", "1 tsp vanilla extract", "30ml milk", "Optional: chopped walnuts, pecans or chocolate chips"],
+    method: ["Heat oven to 180°C (160°C fan); line a 12-hole muffin tin.", "Whisk flour, baking powder, baking soda, salt, cinnamon and nutmeg.", "Mix bananas, melted butter, sugar, egg, vanilla and milk in another bowl.", "Fold wet into dry just until combined; add optional nuts or chocolate.", "Fill cases and bake around 18–22 minutes until a skewer comes out clean."] },
+  { id: "beef-broccoli", no: 5, title: "Beef & Broccoli", serves: "4 servings", time: "25–30 min", mins: 30, tags: ["Beef & pork", "Quick"], img: "img/beef-broccoli.jpg",
+    ingredients: ["Lean beef, thinly sliced (about 500g)", "2 tbsp Worcestershire sauce", "1 tbsp fish sauce", "1 tbsp dark soy sauce; 1 tbsp light soy sauce", "Chilli pepper and black pepper", "Crushed garlic", "1 tbsp mirin", "A generous knob of butter", "1 head broccoli", "1 tbsp oyster sauce for broccoli"],
+    method: ["Stir-fry beef with Worcestershire, fish sauce, both soy sauces, chilli, pepper, garlic and mirin.", "Let sauce bubble and reduce; stir in butter at the end.", "Quickly blanch broccoli, then drain.", "Fry broccoli briefly with garlic and oyster sauce.", "Serve beef and broccoli together."] },
+  { id: "beef-stew", no: 6, title: "Beef Stew", serves: "4–6 servings", time: "About 2½ hours", mins: 150, tags: ["Beef & pork", "One pot"], img: "img/beef-stew.jpg",
+    ingredients: ["Diced stewing beef (about 800g–1kg)", "2 large onions, finely chopped", "6 carrots, sliced", "Butter; 4 garlic cloves, minced", "2 cups beef broth", "2 tbsp tomato paste", "450g mushrooms, quartered", "¼ cup plain flour; 3 tbsp olive oil", "Bouquet garni: thyme, bay leaves, parsley", "Salt and pepper", "Mashed potatoes or roasted diced potatoes to serve"],
+    method: ["Brown seasoned beef in batches in hot olive oil; remove.", "Add butter, onion, carrots and garlic to the pot; sweat until softened.", "Sprinkle flour over vegetables and stir, scraping the base.", "Return beef; add broth, tomato paste and bouquet garni. Bring to a simmer.", "Cover and cook gently for about 2 hours until tender.", "Sauté mushrooms separately until golden; add for the last 30 minutes.", "Serve with garlic-butter mash, or add roasted potato cubes near the end."] },
+  { id: "chicken-louisiana", no: 7, title: "Chicken Louisiana", serves: "4–6 servings", time: "About 45 min", mins: 45, tags: ["Chicken", "Oven bake"], img: "img/chicken-louisiana.jpg",
+    ingredients: ["Roast chicken or oven-roasted chicken fillets", "Salt, pepper and Italian herbs", "1 green pepper", "Button mushrooms", "1 onion", "Jarred smoked roasted red peppers", "Flaked almonds", "Mayonnaise, enough to bind", "Squeeze of lemon juice", "Grated cheddar", "Crushed crisps for topping"],
+    method: ["Roast or pan-cook chicken seasoned with salt, pepper and Italian herbs; dice when cooked.", "Chop green pepper, mushrooms, onion and roasted red peppers.", "Toast flaked almonds until golden.", "Combine chicken, vegetables and almonds with mayonnaise and lemon juice.", "Transfer to a casserole dish; top with grated cheddar and crushed crisps.", "Bake at about 180°C until hot throughout and golden, approximately 20–25 minutes."] },
+  { id: "chicken-mushroom-pasta", no: 8, title: "Chicken Mushroom Pasta", serves: "4 servings", time: "30–40 min", mins: 40, tags: ["Chicken", "Pasta"], img: "img/chicken-mushroom-pasta.jpg",
+    ingredients: ["Chicken breasts", "Oil, salt, pepper and chopped basil", "Onion and garlic", "Butter", "White wine", "Chopped mushrooms", "Chicken broth and milk", "Grated cheese", "Pasta"],
+    method: ["Pan-fry seasoned chicken breasts with chopped basil until fully cooked; set aside.", "Soften finely chopped onion and garlic in butter.", "Add white wine and simmer briefly.", "Add mushrooms, chicken broth and milk; simmer and stir in grated cheese.", "Cook pasta; slice chicken and combine everything once sauce thickens."] },
+  { id: "chilli-garlic-basil-pasta", no: 9, title: "Chilli Garlic Basil Pasta", serves: "4 servings", time: "25 min", mins: 25, tags: ["Pasta", "Vegetarian", "Quick"], img: "img/chilli-garlic-basil-pasta.jpg",
+    ingredients: ["Pasta", "Garlic and fresh chilli", "Fresh basil, leaves and stalks separated", "10–12 cherry tomatoes", "Olive oil", "1 tin chopped tomatoes", "Salt and pepper", "Optional pinch of sugar"],
+    method: ["Chop garlic, chilli and basil stalks; tear basil leaves.", "Cook cherry tomatoes in olive oil until soft enough to squash.", "Cook pasta al dente in salted water.", "Fry garlic, chilli and basil stalks in olive oil, then add cherry tomatoes and tinned tomatoes.", "Season and add a pinch of sugar only if needed.", "Toss with pasta and finish with basil leaves."] },
+  { id: "mexican-chicken-salad", no: 10, title: "Mexican Chicken Salad", serves: "4 servings", time: "35–45 min", mins: 45, tags: ["Chicken", "Salads"], img: "img/mexican-chicken-salad.jpg",
+    ingredients: ["Chicken breasts", "Cajun seasoning", "Sweetcorn", "Cooked rice", "Bell pepper and cherry tomatoes", "Onion and spring onions", "Kidney beans and chickpeas", "Fresh coriander", "Fresh lemon juice", "Cheddar cheese", "Optional avocado", "Salt, pepper and olive oil"],
+    method: ["Season chicken with Cajun spices; sear in a skillet then finish in the oven until cooked through (74°C).", "In the same pan, briefly char sweetcorn for about 2 minutes.", "Cook rice if not already prepared; cool slightly.", "Chop vegetables, spring onions and coriander; drain beans.", "Combine rice, sliced chicken, corn, vegetables, beans, lemon juice and seasoning.", "Top with cheese and optional avocado; serve warm or cold."] },
+  { id: "mushroom-pasta", no: 11, title: "Mushroom Pasta", serves: "4 servings", time: "25–30 min", mins: 30, tags: ["Pasta", "Quick"], img: "img/mushroom-pasta.jpg",
+    ingredients: ["Shallots and garlic", "Butter", "Plenty of mushrooms", "Salt and pepper", "Splash of white wine", "About ½ jug chicken stock", "Grated white cheddar", "Spring onions", "Pasta"],
+    method: ["Sauté shallots and garlic in butter.", "Add plenty of mushrooms and more butter; season.", "Pour in white wine and simmer.", "Add chicken stock and grated cheddar, reducing to a creamy sauce.", "Cook pasta, toss with sauce and finish with chopped spring onions."] },
+  { id: "pancakes", no: 12, title: "Pancakes", serves: "About 6–8 thin pancakes", time: "20 min", mins: 20, tags: ["Baking & breakfast", "Vegetarian", "Quick"], img: "img/pancakes.jpg",
+    ingredients: ["1⅓ cups plain flour", "Pinch of salt", "1 egg", "300ml milk", "Melted butter"],
+    method: ["Whisk flour and salt together.", "Beat in egg and gradually add milk to make a smooth pourable batter.", "Stir in a little melted butter; rest for 10 minutes if time allows.", "Heat a lightly buttered nonstick pan and add a thin layer of batter.", "Cook until set and golden, flip, and cook the other side."] },
+  { id: "bola-bola-soup", no: 13, title: "Filipino Bola Bola Soup", serves: "4–6 servings", time: "About 1 hour", mins: 60, tags: ["Family recipe", "Beef & pork", "Chicken", "One pot"], img: "img/bola-bola-soup.jpg",
+    ingredients: ["## Meatballs", "450g ground pork or chicken", "1 small–medium onion, minced", "1 celery stalk, minced", "1 medium carrot, minced", "2 eggs", "1 tsp chopped garlic", "1 tbsp mirin", "1–2 tbsp cornstarch", "Salt and pepper to taste",
+      "## Soup", "Chopped onion, celery and garlic (to taste)", "A little cooking oil", "2–3 cups water initially, plus more as needed", "1 chicken bouillon cube", "Black pepper", "Up to 4 additional eggs", "Fresh cilantro", "Fine misua noodles or fine rice noodles", "Fish sauce if needed", "Steamed rice to serve"],
+    method: ["Mince the onion, celery and carrot. Mix with the meat, two eggs, garlic, mirin, cornstarch, salt and pepper. Shape into small meatballs.", "Sauté onion in a little oil, followed by celery and finally garlic, for about 2 minutes.", "Add water, bouillon and pepper. Simmer for 10 minutes to develop flavour.", "Add meatballs and simmer approximately 30 minutes, until fully cooked (pork 71°C, chicken 74°C at centre).", "Crack up to four eggs into the soup. Poach until cooked to your preference; firm yolks take longer than 2–4 minutes.", "Taste and add fish sauce if needed. Add cilantro and misua noodles; cook until tender and turn off the heat.", "Serve hot with steamed rice."],
+    note: "Amounts for soup vegetables, cilantro and noodles were not specified in the original recording; adjust to taste.",
+    tips: [{ title: "Family noodle tip", text: "If misua is unavailable, use very fine rice noodles. Soak them in water while preparing the soup, drain, and add near the end. Misua normally does not require soaking." }] },
+  { id: "chicken-lugaw", no: 14, title: "Filipino Chicken Lugaw", serves: "About 4 servings", time: "10–15 min prep · 35–40 min cook", mins: 55, tags: ["Family recipe", "Chicken", "One pot"], img: "img/chicken-lugaw.jpg",
+    intro: "A comforting Filipino rice porridge made with tender marinated chicken breast, ginger and chicken broth. Served with fresh coriander, spring onions and optional crispy fried tofu with a homemade garlic-vinegar dipping sauce.",
+    ingredients: ["## For the lugaw", "1 cup uncooked rice", "6–7 cups water", "2 chicken breasts, thinly sliced", "Fresh ginger, thinly sliced (to taste)", "Chicken bouillon or chicken soup powder (to taste)", "Salt and black pepper (to taste)",
+      "## For the chicken marinade", "1 tbsp light soy sauce", "1 tbsp oyster sauce", "1 tsp cornstarch", "1 tbsp water", "1 tsp cooking oil", "Black pepper, to taste",
+      "## Fresh garnishes", "Fresh cilantro (coriander), chopped", "Green onions (spring onions), chopped", "Extra black pepper, to taste",
+      "## Optional crispy fried tofu", "Firm tofu, sliced into bite-sized pieces", "Cooking oil, for frying",
+      "## Garlic-vinegar dipping sauce", "Vinegar", "Fresh garlic, minced", "Soy sauce", "Salt", "Black pepper"],
+    note: "Mix the dipping sauce ingredients to taste. Quantities not specified in the original family instructions are intentionally left to taste.",
+    method: ["## Marinate the chicken", "Thinly slice the two chicken breasts.", "Place the chicken in a bowl.", "Add the light soy sauce, oyster sauce, cornstarch, water, oil and black pepper.", "Mix thoroughly until all the chicken is coated.", "Refrigerate while preparing and cooking the rice.",
+      "## Cook the rice", "Bring 6–7 cups of water to a boil in a large saucepan.", "Add 1 cup of rice.", "Stir once when the rice begins boiling.", "Continue cooking at a gentle boil for approximately 25 minutes, until the rice softens and begins breaking down into a porridge.",
+      "## Add the chicken", "After 25 minutes, add the marinated chicken slices to the boiling rice.", "Stir frequently to separate the chicken pieces.", "Continue cooking for approximately 5 minutes, or until the chicken is completely cooked.",
+      "## Add the ginger", "Add the thinly sliced fresh ginger.", "Allow the lugaw to simmer until the ginger releases its flavour and the chicken is fully cooked.",
+      "## Final seasoning", "Add chicken bouillon or chicken soup powder at the very end.", "Stir thoroughly.", "Taste and adjust with salt and black pepper as required.",
+      "> Important: keep the lugaw slightly soupy rather than too thick. The rice continues to absorb water as it sits. Add extra hot water when necessary to maintain the desired consistency.",
+      "## Optional crispy fried tofu", "Slice firm tofu into bite-sized pieces.", "Pat the tofu dry.", "Heat cooking oil in a frying pan.", "Fry the tofu until golden and crispy on the outside.", "Remove from the pan and drain excess oil.",
+      "> The tofu should be properly crispy before serving.",
+      "## Garlic-vinegar dipping sauce", "Combine vinegar, minced garlic and soy sauce in a small bowl.", "Add salt and black pepper to taste.", "Mix well.", "Serve alongside the crispy fried tofu for dipping.",
+      "## To serve", "Ladle the hot chicken lugaw into individual bowls.", "Sprinkle with freshly chopped coriander and spring onions.", "Add freshly ground black pepper to taste.", "Serve the crispy fried tofu on the side, accompanied by the garlic-vinegar dipping sauce."],
+    tips: [{ title: "Family cooking tips", items: ["Slice the chicken thinly so it cooks quickly and stays tender.", "Add the chicken only after the rice has boiled for 25 minutes.", "Add chicken bouillon as the final seasoning ingredient.", "Keep the lugaw relatively loose because it thickens considerably as it cools.", "Add the fresh coriander and spring onions just before eating.", "Fry the tofu until genuinely crispy for the best texture.", "Serve the dipping sauce separately so everyone can season their tofu as they prefer."] }],
+    source: "Our family recipe. Transcribed from our family’s spoken cooking instructions, 2 December 2026." },
+  { id: "garlic-broccolini", no: 15, title: "Lolita’s Garlic Broccolini", serves: "2–3 as a side", time: "5 min prep · 5–7 min cook", mins: 12, tags: ["Family recipe", "Quick", "Sides"], img: "img/garlic-broccolini.jpg",
+    intro: "Lolita’s recipe for crisp-tender broccolini tossed in a hot wok with plenty of garlic, a splash of mirin and just enough oyster sauce to coat.",
+    ingredients: ["1 bunch broccolini", "3–4 cloves garlic, chopped", "1 tbsp vegetable oil", "1–2 tsp oyster sauce, or to taste", "A small splash of mirin", "2 tbsp broccolini cooking water", "A drizzle of sesame oil (optional)"],
+    method: ["Bring a pot of water to a boil.", "Add the broccolini and boil for approximately 2–4 minutes, until tender but still slightly crisp.", "While it boils, heat a carbon steel wok or frying pan with vegetable oil.", "Reserve 2 tablespoons of cooking water, then drain the broccolini and transfer it carefully to the hot pan.", "Stir-fry briefly, then add the chopped garlic. Keep stirring so the garlic doesn’t burn.", "Add approximately 2 tablespoons of the broccolini cooking water.", "Pour in a little mirin for sweetness, followed by a small amount of oyster sauce.", "Toss everything together until the broccolini is glossy and coated.", "Finish with a little sesame oil, if desired, and serve immediately."],
+    tips: [{ title: "Cook’s tip", text: "Don’t add too much oyster sauce. The garlic should be the star of the dish! You can always drizzle a little extra oyster sauce over the broccolini when serving." }] },
+  { id: "chicken-nilaga", no: 16, title: "Filipino Chicken Nilaga with Ginger", serves: "", time: "About 1 hour", mins: 60, tags: ["Family recipe", "Chicken", "One pot"], img: "img/chicken-nilaga.jpg",
+    ingredients: ["Chicken breast, or a mix of breast and thighs", "Sliced ginger, sliced onion and garlic", "Water, just enough to cover the chicken (no stock)", "Carrots, cabbage and fresh asparagus", "Bok choy, if you have it", "Fish sauce, to taste", "Up to 1 tbsp whole peppercorns, use less if you prefer (optional)", "Rice, to serve"],
+    method: ["Stir-fry the sliced ginger first, then add the sliced onion, then the garlic. Don’t let the garlic burn.", "Add the chicken and stir-fry for about 10 minutes, turning the pieces often so they don’t burn.", "Pour in just enough water to cover the chicken. Bring it to a boil, then simmer for about 30 minutes, until the chicken is cooked through.", "Add the carrots, cabbage, fresh asparagus and bok choy, if using. Simmer until the vegetables are tender. If the carrots are thickly cut, give them a head start.", "Season the broth with fish sauce to taste and add whole peppercorns if you have them. Use less than a tablespoon if you want it milder.", "Serve hot with rice."],
+    tips: [{ title: "Family note", text: "We use chicken breast because Ella prefers it. Fresh asparagus went in this time because we couldn’t find canned." }] },
+  { id: "prawn-sinigang", no: 17, title: "Filipino Prawn Sinigang (Sinigang na Hipon)", serves: "3 servings", time: "About 30 min", mins: 30, tags: ["Family recipe", "Seafood", "One pot", "Quick"], img: "img/prawn-sinigang.jpg",
+    ingredients: ["12–15 raw jumbo prawns, whole and unpeeled (4–5 per person)", "About 3 cups water", "Tomatoes and onion, chopped", "Mama Sita’s Sinigang sa Sampalok tamarind soup mix: start with ¼ packet and add to taste (usually about ½ packet total)", "Green beans and broccolini (or broccoli), trimmed", "Spinach and fresh chilli (optional)", "Steamed rice, to serve"],
+    method: ["Bring the water, tomatoes and onion to a boil. Stir in ¼ packet of the tamarind mix and simmer until the tomatoes and onion soften. Taste, then add a little more mix at a time until the broth is as sour as you like it.", "Have the vegetables ready before the prawns go in. Add the whole prawns, green beans and broccolini together. Add fresh chilli to the broth if you’d like some heat.", "Simmer just until the prawns are pink and opaque through the middle and the veg is tender. Allow up to about 10 minutes, but check early so the prawns don’t overcook. If using spinach, stir it in at the end to wilt.", "Serve hot with steamed rice. Peel the prawns as you eat so the shells can flavour the broth while they cook."],
+    tips: [{ title: "Family tip", text: "For a bigger batch, start with about 4 cups of water for five people and adjust to suit your pot. Taste the tamarind mix in stages rather than adding it all at once. The mix came from Asia Market on Drury Street." }] },
+  { id: "shrimp-fried-rice", no: 18, title: "Lolita’s Shrimp Fried Rice", serves: "", time: "About 25 min", mins: 25, tags: ["Family recipe", "Seafood", "Quick"], img: "img/shrimp-fried-rice.jpg",
+    ingredients: ["Shrimp, thawed in the fridge if frozen", "1 tsp each soy sauce, oyster sauce and mirin", "A little ground pepper", "Frozen mixed vegetables", "3 eggs, beaten", "A little chopped onion and minced garlic", "Cooking oil", "Cooked rice from the day before, cooled promptly and refrigerated", "½ tsp mushroom soy sauce, to colour the rice", "Chopped spring onions (green onions)", "Crumbled cooked bacon (optional)"],
+    method: ["Toss the shrimp with the soy sauce, oyster sauce, mirin and pepper.", "Boil the frozen mixed vegetables for about 2 minutes, then drain well and set aside.", "Heat a little oil in a pan or wok and fry the shrimp with some minced garlic. Once the shrimp are cooked, lift them out and set aside.", "Add a little more oil. Sauté the chopped onion and a little more garlic, then pour in the beaten eggs and scramble them.", "Return the shrimp to the pan and add the drained vegetables. Add the cold rice, breaking up any clumps, and stir-fry until everything is piping hot.", "Toss through the crumbled bacon if you have some. Stir in ½ tsp mushroom soy sauce to colour the rice, then finish with chopped spring onions."],
+    tips: [{ title: "Lolita’s tip", text: "Cook the rice the day before so the grains separate easily in the pan." }] },
+];
+const FILTERS = ["All", "Favourites", "Family recipe", "Quick", "Chicken", "Beef & pork", "Seafood", "Pasta", "Salads", "Vegetarian", "One pot", "Sides", "Baking & breakfast"];
+
+/* ---------- storage (per-browser, optional) ---------- */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("lwsm:" + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("lwsm:" + k, JSON.stringify(v)); } catch {} },
+};
+let favs = new Set(store.get("favs", []));
+let shopping = store.get("shopping", []);
+let progress = store.get("progress", {});
+let filter = "All", query = "", tab = "ing";
+
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const byId = id => RECIPES.find(r => r.id === id);
+const pad = n => String(n).padStart(2, "0");
+const isOptional = t => /^optional/i.test(t) || /\(optional\)$/i.test(t);
+const isHeading = t => t.startsWith("## ");
+const isNote = t => t.startsWith("> ");
+function stepList(r) {
+  const out = []; let section = "";
+  r.method.forEach((t, idx) => {
+    if (isHeading(t)) section = t.slice(3);
+    else if (isNote(t)) { if (out.length) out[out.length - 1].notes.push(t.slice(2)); }
+    else out.push({ idx, text: t, section, n: out.length + 1, notes: [] });
+  });
+  return out;
+}
+
+const I = {
+  clock: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  people: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.8.8 3 2.6 3.5 5.2"/></svg>',
+  tag: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/></svg>',
+  timer: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>',
+  back: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
+  search: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+};
+const heart = filled => `<svg class="icon" viewBox="0 0 24 24" fill="${filled ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/></svg>`;
+const img = (src, alt, eager) => `<img class="ph" src="${src}" alt="${esc(alt)}" ${eager ? "" : 'loading="lazy"'} onload="this.classList.add('in')" onerror="this.classList.add('in')">`;
+const metaRow = r => `<div class="meta"><span>${I.clock}${esc(r.time)}</span>${r.serves ? `<span>${I.people}${esc(r.serves)}</span>` : ""}</div>`;
+
+/* ---------- home ---------- */
+function card(r) {
+  return `<button class="card" type="button" data-id="${r.id}">
+    <div class="pic">${img(r.img, r.title)}<span class="no">${pad(r.no)}</span>${favs.has(r.id) ? `<span class="fav">${heart(true)}</span>` : ""}</div>
+    <h3>${esc(r.title)}</h3>${metaRow(r)}</button>`;
+}
+function bindCards(root) { root.querySelectorAll("[data-id]").forEach(c => c.addEventListener("click", () => { location.hash = c.dataset.id; })); }
+function renderHome() {
+  document.title = "Look What Steve Made!";
+  const pick = RECIPES[Math.floor(Date.now() / 864e5) % RECIPES.length];
+  const family = RECIPES.filter(r => r.tags.includes("Family recipe"));
+  $("#app").innerHTML = `
+    <section class="cover home-cover">
+      ${img("img/cover.jpg", "A pot of chorizo chilli topped with sour cream and coriander", true)}
+      <div class="wrap">
+        <div class="label">The family recipe book · Volume 01</div>
+        <h1>Look What <em>Steve</em> Made!</h1>
+        <p>${RECIPES.length} recipes worth making again, from weeknight pastas to the family’s Filipino favourites.</p>
+        <a class="btn" href="#browse" id="browseBtn">Browse the recipes</a>
+      </div>
+    </section>
+    <div class="wrap">
+      <section class="block">
+        <div class="sec-title"><div><div class="label">Tonight’s pick</div><h2>Something good for dinner</h2></div></div>
+        <button class="feature" type="button" data-id="${pick.id}">
+          <div class="pic">${img(pick.img, pick.title)}</div>
+          <div class="txt">
+            <div class="label">Recipe ${pad(pick.no)}${pick.tags.includes("Family recipe") ? " · Family recipe" : ""}</div>
+            <h3>${esc(pick.title)}</h3>
+            ${pick.intro ? `<p>${esc(pick.intro)}</p>` : `<p>${esc(pick.method[0].startsWith("## ") ? pick.method[1] : pick.method[0])}</p>`}
+            ${metaRow(pick)}
+            <span class="btn primary go">Cook this tonight</span>
+          </div>
+        </button>
+      </section>
+      <section class="block">
+        <div class="sec-title"><div><div class="label">${family.length} recipes</div><h2>From the family kitchen</h2><p>Lolita’s dishes and the Filipino favourites, written down as we cook them.</p></div></div>
+        <div class="shelf">${family.map(card).join("")}</div>
+      </section>
+      <section class="block" id="browse">
+        <div class="sec-title"><div><div class="label">The index</div><h2>All recipes</h2></div></div>
+        <div class="tools">
+          <label class="search"><span hidden>Search recipes</span>${I.search}
+            <input id="q" type="search" placeholder="Search a dish or ingredient, like “mushrooms”" value="${esc(query)}" autocomplete="off">
+          </label>
+        </div>
+        <div class="chips" role="group" aria-label="Filter recipes">
+          ${FILTERS.map(f => `<button class="chip" type="button" data-f="${esc(f)}" aria-pressed="${f === filter}">${esc(f)}</button>`).join("")}
+        </div>
+        <div class="grid" id="grid"></div>
+      </section>
+    </div>`;
+  bindCards($("#app"));
+  $("#browseBtn").addEventListener("click", e => { e.preventDefault(); $("#browse").scrollIntoView({ behavior: "smooth" }); });
+  $("#q").addEventListener("input", e => { query = e.target.value; renderGrid(); });
+  document.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => {
+    filter = b.dataset.f; document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c === b)); renderGrid();
+  }));
+  renderGrid();
+}
+function renderGrid() {
+  const q = query.trim().toLowerCase();
+  const list = RECIPES.filter(r =>
+    (filter === "All" || (filter === "Favourites" ? favs.has(r.id) : r.tags.includes(filter))) &&
+    (!q || (r.title + " " + r.tags.join(" ") + " " + r.ingredients.join(" ")).toLowerCase().includes(q)));
+  $("#grid").innerHTML = list.length ? list.map(card).join("")
+    : `<p class="empty">${filter === "Favourites" && !q ? "No favourites yet. Open a recipe and tap Save to keep it here." : "No recipes match that. Try another word or filter."}</p>`;
+  bindCards($("#grid"));
+}
+
+/* ---------- recipe ---------- */
+function findTimer(text) {
+  const h = text.match(/about (\d+) hours?/i);
+  if (h) return { mins: +h[1] * 60, label: `${h[1]} hr` };
+  if (/after \d+ minutes?/i.test(text)) return null;
+  const m = text.match(/(?:(\d+)–)?(\d+) minutes?/i);
+  if (m) return { mins: +m[2], label: `${m[2]} min` };
+  return null;
+}
+function linkify(text, r, n) {
+  let html = esc(text).replace(/(\d+°C(?: \(\d+°C fan\))?)/g, '<span class="temp">$1</span>');
+  const t = findTimer(text);
+  if (t) html += `<br><span class="timer-btn" role="button" tabindex="0" data-timer="${t.mins}" data-label="${esc(r.title.split(" ").slice(0, 3).join(" "))} · step ${n}">${I.timer}Start ${t.label} timer</span>`;
+  return html;
+}
+function renderRecipe(r) {
+  document.title = r.title + " · Look What Steve Made!";
+  const p = progress[r.id] || { ing: [], steps: [] };
+  const steps = stepList(r), ingCount = r.ingredients.filter(t => !isHeading(t)).length;
+  const otherTags = r.tags.filter(t => t !== "Family recipe");
+  $("#app").innerHTML = `
+    <section class="cover r-cover">
+      ${img(r.img, r.title, true)}
+      <div class="wrap">
+        <div class="r-top">
+          <a class="glass" href="#">${I.back} All recipes</a>
+          <button class="glass" id="favBtn" type="button" aria-pressed="${favs.has(r.id)}">${heart(favs.has(r.id))} ${favs.has(r.id) ? "Saved" : "Save"}</button>
+        </div>
+        <div>
+          <div class="label">Recipe ${pad(r.no)} of ${RECIPES.length}${r.tags.includes("Family recipe") ? " · Family recipe" : ""}</div>
+          <h1 style="margin-top:10px">${esc(r.title)}</h1>
+        </div>
+      </div>
+    </section>
+    <div class="wrap">
+      <div class="r-intro">
+        ${r.intro ? `<p class="lede">${esc(r.intro)}</p>` : ""}
+        <div class="facts">
+          <div class="fact">${I.clock}<div><b>Time</b><span>${esc(r.time)}</span></div></div>
+          ${r.serves ? `<div class="fact">${I.people}<div><b>Serves</b><span>${esc(r.serves)}</span></div></div>` : ""}
+          ${otherTags.length ? `<div class="fact">${I.tag}<div><b>Kind</b><span>${otherTags.map(esc).join(", ")}</span></div></div>` : ""}
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="cookBtn" type="button">Start cooking</button>
+          <button class="btn" id="addList" type="button">+ Add to shopping list</button>
+        </div>
+      </div>
+      <div class="switch"><div class="seg" role="tablist" aria-label="Recipe sections">
+        <button type="button" role="tab" data-tab="ing" aria-selected="${tab === "ing"}">Ingredients · ${ingCount}</button>
+        <button type="button" role="tab" data-tab="method" aria-selected="${tab === "method"}">Method · ${steps.length} steps</button>
+      </div></div>
+      <section class="sheet" data-tab="${tab}">
+        <div class="ing-col">
+          <div class="col-h"><h2>Ingredients</h2><button class="link-btn" id="resetBtn" type="button">Reset ticks</button></div>
+          <ul class="ing">${r.ingredients.map((t, i) => isHeading(t) ? `<li class="ing-h label">${esc(t.slice(3))}</li>` : `<li><label><input type="checkbox" id="ing-${r.id}-${i}" data-i="${i}" ${p.ing.includes(i) ? "checked" : ""}><span>${esc(t.replace(/^Optional:?\s*/i, "").replace(/\s*\(optional\)$/i, ""))}${isOptional(t) ? '<span class="opt">Optional</span>' : ""}</span></label></li>`).join("")}</ul>
+          ${r.note ? `<p class="hint">${esc(r.note)}</p>` : ""}
+        </div>
+        <div class="method-col">
+          <div class="col-h"><h2>Method</h2></div>
+          <ol class="steps">${steps.map((s, k) => `${s.section && s.section !== steps[k - 1]?.section ? `<li class="step-h">${esc(s.section)}</li>` : ""}<li><div class="step ${p.steps.includes(s.idx) ? "done" : ""}" data-i="${s.idx}" role="button" tabindex="0" aria-pressed="${p.steps.includes(s.idx)}"><span class="n">${s.n}</span><span class="txt">${linkify(s.text, r, s.n)}${s.notes.map(n => `<span class="step-note">${esc(n)}</span>`).join("")}</span></div></li>`).join("")}</ol>
+          <p class="hint">Tap a step to mark it done.</p>
+          ${(r.tips || []).map(t => `<aside class="tip"><h3>${esc(t.title)}</h3>${t.text ? `<p>${esc(t.text)}</p>` : ""}${t.items ? `<ul>${t.items.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</aside>`).join("")}
+          ${r.source ? `<p class="source">${esc(r.source)}</p>` : ""}
+        </div>
+      </section>
+    </div>`;
+  const save = () => { progress[r.id] = p; store.set("progress", progress); };
+  document.querySelectorAll(".switch [data-tab]").forEach(b => b.addEventListener("click", () => {
+    tab = b.dataset.tab; $(".sheet").dataset.tab = tab;
+    document.querySelectorAll(".switch [data-tab]").forEach(x => x.setAttribute("aria-selected", x === b));
+    const top = $(".switch").getBoundingClientRect().top; if (top < 0 || top > 140) $(".switch").scrollIntoView({ block: "start" });
+  }));
+  document.querySelectorAll(".ing input").forEach(cb => cb.addEventListener("change", () => {
+    const i = +cb.dataset.i; p.ing = cb.checked ? [...p.ing, i] : p.ing.filter(x => x !== i); save();
+  }));
+  document.querySelectorAll(".step").forEach(el => {
+    const toggle = e => {
+      if (e.target.closest(".timer-btn")) return;
+      const i = +el.dataset.i, on = !p.steps.includes(i);
+      p.steps = on ? [...p.steps, i] : p.steps.filter(x => x !== i);
+      el.classList.toggle("done", on); el.setAttribute("aria-pressed", on); save();
+    };
+    el.addEventListener("click", toggle);
+    el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(e); } });
+  });
+  bindTimerButtons($("#app"));
+  $("#resetBtn").addEventListener("click", () => { progress[r.id] = { ing: [], steps: [] }; store.set("progress", progress); renderRecipe(r); });
+  $("#favBtn").addEventListener("click", () => {
+    favs.has(r.id) ? favs.delete(r.id) : favs.add(r.id); store.set("favs", [...favs]);
+    const on = favs.has(r.id), b = $("#favBtn"); b.setAttribute("aria-pressed", on); b.innerHTML = `${heart(on)} ${on ? "Saved" : "Save"}`;
+    toast(on ? "Saved to favourites" : "Removed from favourites");
+  });
+  $("#addList").addEventListener("click", () => {
+    const have = new Set(shopping.filter(s => s.rid === r.id).map(s => s.text));
+    let optSection = false;
+    const add = r.ingredients.filter(t => { if (isHeading(t)) { optSection = isOptional(t.slice(3)); return false; } return !optSection && !isOptional(t) && !have.has(t); }).map(text => ({ rid: r.id, text, done: false }));
+    shopping = [...shopping, ...add]; store.set("shopping", shopping); updateCount();
+    toast(add.length ? `Added ${add.length} items to your shopping list` : "Already on your shopping list");
+  });
+  $("#cookBtn").addEventListener("click", () => openCook(r));
+}
+function bindTimerButtons(root) {
+  root.querySelectorAll("[data-timer]").forEach(b => {
+    const go = e => { e.stopPropagation(); startTimer(+b.dataset.timer, b.dataset.label); };
+    b.addEventListener("click", go);
+    b.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(e); } });
+  });
+}
+
+/* ---------- cook mode ---------- */
+let wakeLock = null;
+async function openCook(r) {
+  let i = 0;
+  const steps = stepList(r), last = steps.length - 1;
+  const el = document.createElement("div");
+  el.className = "cook"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Cook mode: " + r.title);
+  document.body.appendChild(el); document.body.style.overflow = "hidden";
+  try { wakeLock = await navigator.wakeLock?.request("screen"); } catch { wakeLock = null; }
+  const draw = () => {
+    const s = steps[i];
+    el.innerHTML = `
+      <div class="cook-top"><span class="t">${esc(r.title)}</span><button class="btn" id="cookClose" type="button">Close</button></div>
+      <div class="progress">${steps.map((_, k) => `<i class="${k <= i ? "on" : ""}"></i>`).join("")}</div>
+      <div class="cook-main">
+        <div class="label">Step ${i + 1} of ${steps.length}${s.section ? " · " + esc(s.section) : ""}${wakeLock ? " · Screen stays on" : ""}</div>
+        <div class="big-n">${i + 1}</div>
+        <p>${linkify(s.text, r, i + 1)}</p>
+        ${s.notes.map(n => `<div class="cook-note">${esc(n)}</div>`).join("")}
+      </div>
+      <div class="cook-nav">
+        <button type="button" id="prev" ${i === 0 ? "disabled" : ""}>Back</button>
+        <button type="button" class="next" id="next">${i === last ? "Finished" : "Next step"}</button>
+      </div>`;
+    bindTimerButtons(el);
+    $("#cookClose", el).onclick = close;
+    $("#prev", el).onclick = () => { i--; draw(); };
+    $("#next", el).onclick = () => {
+      const p = progress[r.id] || { ing: [], steps: [] };
+      if (!p.steps.includes(s.idx)) p.steps.push(s.idx); progress[r.id] = p; store.set("progress", progress);
+      if (i === last) { close(); toast("Look what you made!"); } else { i++; draw(); }
+    };
+    $("#next", el).focus();
+  };
+  const key = e => { if (e.key === "Escape") close(); if (e.key === "ArrowRight" && i < last) { i++; draw(); } if (e.key === "ArrowLeft" && i > 0) { i--; draw(); } };
+  function close() {
+    document.removeEventListener("keydown", key); el.remove(); document.body.style.overflow = "";
+    try { wakeLock?.release(); } catch {} wakeLock = null; renderRecipe(r);
+  }
+  document.addEventListener("keydown", key);
+  draw();
+}
+
+/* ---------- timers ---------- */
+let timers = [], audioCtx = null, tid = 0;
+function startTimer(mins, label) {
+  try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume(); } catch {}
+  timers.push({ id: ++tid, label, end: Date.now() + mins * 60000, ring: false });
+  toast(`${mins >= 60 ? mins / 60 + " hr" : mins + " min"} timer started`); drawTimers();
+}
+function beep() {
+  if (!audioCtx) return;
+  try {
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.frequency.value = 880; o.connect(g); g.connect(audioCtx.destination);
+    g.gain.setValueAtTime(.0001, audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(.3, audioCtx.currentTime + .02);
+    g.gain.exponentialRampToValueAtTime(.0001, audioCtx.currentTime + .4); o.start(); o.stop(audioCtx.currentTime + .45);
+  } catch {}
+}
+function drawTimers() {
+  const box = $("#timers");
+  box.innerHTML = timers.map(t => {
+    const left = Math.max(0, Math.round((t.end - Date.now()) / 1000));
+    const h = Math.floor(left / 3600), m = Math.floor(left % 3600 / 60), s = left % 60;
+    return `<div class="timer ${t.ring ? "ring" : ""}"><span class="lbl">${esc(t.label)}</span><span class="clock">${t.ring ? "Done!" : (h ? h + ":" + pad(m) : m) + ":" + pad(s)}</span><button type="button" data-stop="${t.id}">${t.ring ? "OK" : "Stop"}</button></div>`;
+  }).join("");
+  box.querySelectorAll("[data-stop]").forEach(b => b.onclick = () => { timers = timers.filter(t => t.id !== +b.dataset.stop); drawTimers(); });
+}
+setInterval(() => {
+  if (!timers.length) return;
+  timers.forEach(t => { if (!t.ring && Date.now() >= t.end) t.ring = true; if (t.ring) beep(); });
+  drawTimers();
+}, 1000);
+
+/* ---------- shopping list ---------- */
+function updateCount() {
+  const n = shopping.filter(s => !s.done).length, c = $("#listCount");
+  c.textContent = n; c.hidden = n === 0;
+}
+function openList() {
+  const bg = document.createElement("div"); bg.className = "drawer-bg";
+  const d = document.createElement("aside"); d.className = "drawer"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Shopping list");
+  document.body.append(bg, d);
+  const close = () => { bg.remove(); d.remove(); document.removeEventListener("keydown", onKey); };
+  const onKey = e => { if (e.key === "Escape") close(); };
+  document.addEventListener("keydown", onKey);
+  bg.onclick = close;
+  const draw = () => {
+    const groups = [...new Set(shopping.map(s => s.rid))];
+    d.innerHTML = `
+      <div class="col-h"><h2>Shopping list</h2><button class="btn" id="lc" type="button">Close</button></div>
+      <div class="drawer-body">${groups.length ? groups.map(rid => `
+        <h3>${esc(byId(rid)?.title || "")}</h3>
+        <ul class="ing">${shopping.map((s, k) => s.rid === rid ? `<li><label><input type="checkbox" id="shop-${k}" data-k="${k}" ${s.done ? "checked" : ""}><span>${esc(s.text)}</span></label></li>` : "").join("")}</ul>`).join("")
+        : `<p class="empty">Your list is empty. Open a recipe and tap “Add to shopping list”.</p>`}</div>
+      <div class="drawer-foot">
+        <button class="btn primary" id="copyList" type="button" ${shopping.length ? "" : "disabled"}>Copy list</button>
+        <button class="btn" id="clearDone" type="button" ${shopping.some(s => s.done) ? "" : "disabled"}>Remove ticked</button>
+        <button class="btn" id="clearAll" type="button" ${shopping.length ? "" : "disabled"}>Clear all</button>
+      </div>`;
+    $("#lc", d).onclick = close;
+    d.querySelectorAll("input[data-k]").forEach(cb => cb.onchange = () => { shopping[+cb.dataset.k].done = cb.checked; store.set("shopping", shopping); updateCount(); });
+    $("#clearDone", d).onclick = () => { shopping = shopping.filter(s => !s.done); store.set("shopping", shopping); updateCount(); draw(); };
+    let armed = false;
+    $("#clearAll", d).onclick = e => {
+      if (!armed) { armed = true; e.currentTarget.textContent = "Tap again to clear"; return; }
+      shopping = []; store.set("shopping", shopping); updateCount(); draw();
+    };
+    $("#copyList", d).onclick = () => {
+      const text = groups.map(rid => byId(rid).title + "\n" + shopping.filter(s => s.rid === rid && !s.done).map(s => "- " + s.text).join("\n")).join("\n\n");
+      navigator.clipboard.writeText(text).then(() => toast("Shopping list copied"), () => toast("Couldn't copy here. Select the items and copy them by hand."));
+    };
+  };
+  draw(); $("#lc", d).focus();
+}
+$("#listBtn").addEventListener("click", openList);
+
+/* ---------- toast + routing ---------- */
+let toastT;
+function toast(msg) {
+  document.querySelector(".toast")?.remove();
+  const t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); t.textContent = msg;
+  document.body.appendChild(t); clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 2600);
+}
+let lastHash = null;
+function route() {
+  const h = location.hash.slice(1);
+  if (h === "browse") { if (lastHash !== "home") { renderHome(); lastHash = "home"; } $("#browse")?.scrollIntoView(); return; }
+  const r = byId(h);
+  if (r) { tab = "ing"; renderRecipe(r); lastHash = r.id; window.scrollTo(0, 0); }
+  else { renderHome(); lastHash = "home"; window.scrollTo(0, 0); }
+}
+window.addEventListener("hashchange", route);
+updateCount(); route();
+</script>
+</body>
+</html>
