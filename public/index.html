@@ -3947,12 +3947,13 @@
           { id: "op-windows", t: "Check windows & dust glass, including shelving" },
           { id: "op-desk", t: "Clean desk area / bring unnecessary items to 29 basement" },
           { id: "op-cabinets", t: "All cabinet lights on / clean glass & mirrors / cabinet shelving" },
-          { id: "op-hoover-basements", t: "Hoover both basements & put on a wash in 29 if needed" },
+          { id: "op-hoover-basements", t: "Hoover both basements & put on a wash in 29 if needed", only: ["29"] },
           { id: "op-dehumidifier", t: "Check the dehumidifier / empty if needed" },
         ]},
         { head: "Shop floor", items: [
           { id: "op-float", t: "Make sure there's a proper float before lunches" },
           { id: "op-merchandise", t: 'Merchandise rails & "centre neck" the security tags' },
+          { id: "op-cables", t: "Check bags on open shelving are secured with security cables — no need for double cabling" },
           { id: "op-music", t: "Turn the music on / OPEN sign the right way round" },
           { id: "op-cabinet-cubes", t: "Check cabinet price cubes first thing & rails tidy" },
         ]},
@@ -3963,7 +3964,7 @@
           { id: "op-markdowns", t: "Check website stock for markdowns" },
         ]},
         { head: "Shipping", items: [
-          { id: "op-shipper", t: "Designated shipper organises boxes & labels — 2nd person checks" },
+          { id: "op-shipper", t: "Designated shipper organises boxes & labels — 2nd person checks", only: ["29"] },
         ]},
         { head: "Through the day", items: [
           { id: "op-social", t: "Reply to Insta / Shopify / FB / WhatsApp throughout the day" },
@@ -3979,7 +3980,7 @@
           { id: "cl-heaters", t: "Heaters, irons & fans off" },
           { id: "cl-backdoor", t: "Back door bolted & locked in both stores" },
           { id: "cl-dehumidifier", t: "Dehumidifier emptied" },
-          { id: "cl-washing", t: "Washing machine off / emptied / washing hung out" },
+          { id: "cl-washing", t: "Washing machine off / emptied / washing hung out", only: ["29"] },
           { id: "cl-phones", t: "All phones charging in the basement" },
           { id: "cl-keys", t: "Keys returned to 30 / red & green keys in 30" },
           { id: "cl-brown-phone", t: "Brown phone returned to 30" },
@@ -4025,7 +4026,21 @@
     } catch (e) {}
   }
 
-  function clCountItems(k) { return CHECKLISTS[k].groups.reduce((n, g) => n + g.items.length, 0); }
+  // An item shows on a store unless it is pinned to specific stores via `only`.
+  function clItemShows(it) { return !it.only || it.only.includes(clStore); }
+  function clCountItems(k) {
+    return CHECKLISTS[k].groups.reduce((n, g) => n + g.items.filter(clItemShows).length, 0);
+  }
+  // Item ids visible on the current store, for a given list — so counts ignore stale ticks on hidden items.
+  function clVisibleIds(k) {
+    const s = new Set();
+    CHECKLISTS[k].groups.forEach((g) => g.items.forEach((it) => { if (clItemShows(it)) s.add(it.id); }));
+    return s;
+  }
+  function clDoneCount(k) {
+    const ids = clVisibleIds(k);
+    return clRows.filter((r) => r.list === k && ids.has(r.item)).length;
+  }
   function clShiftDay(ds, delta) {
     const p = String(ds).split("-");
     const dt = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2], 12));
@@ -4099,12 +4114,12 @@
   function renderChecklist() {
     ["opening", "closing", "weekly"].forEach((k) => {
       const el = document.getElementById("clCount" + k[0].toUpperCase() + k.slice(1));
-      if (el) el.textContent = clRows.filter((r) => r.list === k).length + "/" + clCountItems(k);
+      if (el) el.textContent = clDoneCount(k) + "/" + clCountItems(k);
     });
     const def = CHECKLISTS[clSub];
     const doneMap = clDoneMap(clSub);
     const total = clCountItems(clSub);
-    const done = Object.keys(doneMap).length;
+    const done = clDoneCount(clSub);
     const editable = clDate === coToday(); // only today's list can be ticked
     document.getElementById("clIntro").textContent = editable
       ? def.intro
@@ -4112,8 +4127,10 @@
     document.getElementById("clProgress").style.width = total ? Math.round((done / total) * 100) + "%" : "0%";
     let html = "";
     def.groups.forEach((g) => {
+      const items = g.items.filter(clItemShows);
+      if (!items.length) return; // whole group hidden on this store
       if (g.head) html += '<div class="cl-subhead">' + escapeHtml(g.head) + "</div>";
-      g.items.forEach((it) => {
+      items.forEach((it) => {
         const row = doneMap[it.id];
         const on = !!row;
         let stamp = "";
